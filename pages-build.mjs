@@ -13,6 +13,27 @@ if(process.env.PAGES_REFRESH==='1') {
 }
 await mkdir('dist',{recursive:true});
 await cp('public','dist',{recursive:true});
+await mkdir('dist/images/avatars',{recursive:true});
+const avatarNames=new Set(['As-vin']);
+for(const file of ['catalog.json','ranking.json','recommendations.json']) {
+  try {
+    const snapshot=JSON.parse(await readFile('public/data/'+file,'utf8'));
+    for(const repo of snapshot.items||[])if(repo.full_name)avatarNames.add(repo.full_name.split('/')[0]);
+  }catch {}
+}
+try {
+  const response=await fetch('https://api.github.com/search/users?q=followers:>1000+type:user&sort=followers&per_page=100',{signal:AbortSignal.timeout(8000)});
+  if(response.ok)for(const user of (await response.json()).items||[])avatarNames.add(user.login);
+}catch {}
+const names=[...avatarNames].filter(name=>/^[a-z0-9-]{1,39}$/i.test(name)).slice(0,300);
+for(let offset=0;offset<names.length;offset+=10) {
+  await Promise.all(names.slice(offset,offset+10).map(async login=>{
+    try {
+      const response=await fetch('https://avatars.githubusercontent.com/'+login+'?s=256',{signal:AbortSignal.timeout(6000)});
+      if(response.ok&&response.headers.get('content-type')?.startsWith('image/'))await writeFile('dist/images/avatars/'+login.toLowerCase()+'.png',Buffer.from(await response.arrayBuffer()));
+    }catch {}
+  }));
+}
 await mkdir('dist/data/history',{recursive:true});
 await mkdir('dist/data/releases',{recursive:true});
 const dates=await exploreDates();

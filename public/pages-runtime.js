@@ -2,6 +2,7 @@
 (() => {
   const nativeFetch=window.fetch.bind(window);
   const base=new URL('.',document.currentScript.src);
+  window.repoAtlasAvatarSource=login=>new URL('images/avatars/'+encodeURIComponent(login.toLowerCase())+'.png',base).href;
   window.fetch=(input,options={})=>{
     if(typeof input!=='string'||!input.startsWith('/'))return nativeFetch(input,options);
     const url=new URL(input,location.origin);

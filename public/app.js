@@ -7,7 +7,9 @@ import { setupExplore } from './explore.js';
 
 const $ = id => document.getElementById(id);
 const siteTitle = 'GitHub-RepoAtlas';
-const avatarSource=login=>new URL('api/avatar?login='+encodeURIComponent(login),document.baseURI).href;
+const avatarSource=login=>window.repoAtlasAvatarSource
+  ?window.repoAtlasAvatarSource(login)
+  :new URL('api/avatar?login='+encodeURIComponent(login),document.baseURI).href;
 document.addEventListener('error',event=>{
   const img=event.target;
   if(!(img instanceof HTMLImageElement)||!img.dataset.avatarLogin)return;
@@ -144,7 +146,8 @@ async function readData(path, options) {
 }
 async function collect(section, mode, manual = false) {
   if(section==='all') {
-    const catalog=await readData('/api/catalog',manual?{method:'POST'}:undefined);
+    const catalog=await readData('/api/catalog',manual?{method:'POST'}:undefined)
+      .catch(()=>readData(new URL('data/catalog.json',document.baseURI).href));
     try {
       const batch=await catalogBatch(0);
       return {rows:batch.items,catalog:{...catalog,fallback:batch.source==='snapshot'}};
