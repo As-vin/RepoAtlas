@@ -417,11 +417,13 @@ body:has(#catalogPage.specialized-catalog:not([hidden])) > footer{display:none}
 #catalogPage[data-section=all] .hero-copy .schedule{margin-top:10px}
 .hero:has(.hero-art) #profileSummary a{color:#b5ceff}
 .hero:has(.hero-art) #profileSummary :is(.owner,.profile-stats){color:#d2dbee}
-.hero:has(#profileSummary:not([hidden]))::after{background:linear-gradient(90deg,#090e18ed,#090e18ad 48%,transparent 80%)}
+.hero:has(#profileSummary:not([hidden]))::after{background:linear-gradient(90deg,#090e18fa,#090e18ed 48%,transparent 85%)}
+.hero #profileSummary p{color:#f0f4fc;text-shadow:0 1px 3px #000;line-height:1.75}
+.brand img{object-fit:contain;border-radius:8px}
 @media(max-width:560px){
   .hero .hero-copy{max-width:88%}
   .hero:has(.hero-art)::after{background:linear-gradient(90deg,#090e18e8,#090e1870 65%,#090e181f)}
-  .hero:has(#profileSummary:not([hidden]))::after{background:#090e18a6}
+  .hero:has(#profileSummary:not([hidden]))::after{background:#090e18e6}
 }
 @media(prefers-reduced-motion:no-preference){
   .nav-more[open]>.nav-more-panel,.repo-clone-menu[open]>:not(summary){animation:atlas-dropdown-in 170ms ease-out}
