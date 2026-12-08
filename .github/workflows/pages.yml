@@ -15,7 +15,7 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 90
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -34,6 +34,22 @@ jobs:
       - run: node pages-build.mjs
         env:
           PAGES_REFRESH: '1'
+      - name: Wait for Pages API quota
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node --input-type=module <<'JS'
+          const headers={Authorization:'Bearer '+process.env.GH_TOKEN};
+          for(let attempt=0;attempt<70;attempt++){
+            const response=await fetch('https://api.github.com/repos/'+process.env.GITHUB_REPOSITORY+'/pages',{headers});
+            if(response.ok)process.exit(0);
+            const text=await response.text();
+            if(![403,429].includes(response.status)||!text.includes('rate limit'))throw new Error('Pages check failed: '+response.status);
+            console.log('Pages API quota is temporarily exhausted; retrying in one minute.');
+            await new Promise(resolve=>setTimeout(resolve,60000));
+          }
+          throw new Error('Pages API quota did not recover');
+          JS
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
