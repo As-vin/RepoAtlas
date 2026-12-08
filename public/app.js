@@ -426,6 +426,7 @@ function renderAccount() {
 function render() {
   const {section,mode,layout}=state;
   const copy=sections[section];if(!copy)return;
+  document.querySelector('#catalogPage > .hero').hidden=section==='recommend';
   $('exploreUpdateNotice').hidden=section!=='daily';
   if(section==='daily')void explore.banner($('exploreUpdateNotice'));
   $('kicker').textContent=copy[0];$('heading').innerHTML=copy[1];$('intro').textContent=copy[2];$('sectionTitle').textContent=copy[3];
