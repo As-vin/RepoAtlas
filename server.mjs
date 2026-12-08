@@ -20,6 +20,29 @@ const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': '
 const service = http.createServer(async (request, response) => {
   try {
     const url = new URL(request.url, 'http://localhost');
+    if(url.pathname==='/api/avatar'&&request.method==='GET') {
+      const login=url.searchParams.get('login')||'';
+      if(!/^[a-z0-9-]{1,39}$/i.test(login))return response.writeHead(400).end();
+      const avatarFile=new URL('./.state/avatar-'+login.toLowerCase()+'.png',import.meta.url);
+      try {
+        let bytes=await readFile(avatarFile).catch(()=>null);
+        if(!bytes) {
+          let remote;
+          for(const address of ['https://avatars.githubusercontent.com/'+encodeURIComponent(login)+'?s=256','https://github.com/'+encodeURIComponent(login)+'.png?size=256']) {
+            try {
+              const result=await fetch(address,{signal:AbortSignal.timeout(8000)});
+              if(result.ok&&result.headers.get('content-type')?.startsWith('image/')){remote=result;break;}
+            }catch {}
+          }
+          if(!remote)return response.writeHead(502).end();
+          bytes=Buffer.from(await remote.arrayBuffer());
+          const {writeFile}=await import('node:fs/promises');
+          await writeFile(avatarFile,bytes);
+        }
+        response.writeHead(200,{'Content-Type':'image/png','Cache-Control':'public, max-age=86400'});
+        return response.end(bytes);
+      }catch {return response.writeHead(502).end();}
+    }
     if (url.pathname === '/api/explore-updates' && request.method === 'GET') {
       const date=url.searchParams.get('date');
       if(date!==null&&!/^\d{4}-\d{2}-\d{2}$/.test(date))return response.writeHead(400).end();

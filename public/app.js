@@ -7,6 +7,21 @@ import { setupExplore } from './explore.js';
 
 const $ = id => document.getElementById(id);
 const siteTitle = 'GitHub-RepoAtlas';
+const avatarSource=login=>new URL('api/avatar?login='+encodeURIComponent(login),document.baseURI).href;
+document.addEventListener('error',event=>{
+  const img=event.target;
+  if(!(img instanceof HTMLImageElement)||!img.dataset.avatarLogin)return;
+  const login=img.dataset.avatarLogin;
+  const sources=[
+    'https://avatars.githubusercontent.com/'+encodeURIComponent(login)+'?s=256',
+    'https://github.com/'+encodeURIComponent(login)+'.png?size=256',
+    new URL('images/brand.png',document.baseURI).href
+  ];
+  const attempt=Number(img.dataset.avatarAttempt||0);
+  if(attempt>=sources.length)return;
+  img.dataset.avatarAttempt=String(attempt+1);
+  img.src=sources[attempt];
+},true);
 const navDropdowns=document.querySelectorAll('nav details.nav-more');
 const toolSections=new Set(['compare','trends','workbench','discover','migration']);
 const projectTools=setupProjectTools({root:$('projectTools'),github,hasToken:()=>Boolean(state.token),notify:toast});
@@ -363,7 +378,7 @@ function metric(type,number,title,main=false) {
   return '<span class="metric '+(main?'main':'')+'" title="'+escape(title)+'" aria-label="'+escape(title)+' '+(number??'未知')+'">'+icon(type)+fmt(number)+'</span>';
 }
 function card(repo,index) {
-  if(repo.author) return '<article class="card author-card"><img loading="lazy" alt="" src="https://avatars.githubusercontent.com/'+encodeURIComponent(repo.author)+'?s=96"><div><h3 class="repo-name"><a href="#author/'+escape(repo.author)+'">'+escape(repo.author)+'</a></h3><p>'+escape(repo.authorReason||'GitHub 作者')+'</p></div></article>';
+  if(repo.author) return '<article class="card author-card"><img loading="lazy" alt="" data-avatar-login="'+escape(repo.author)+'" src="'+avatarSource(repo.author)+'"><div><h3 class="repo-name"><a href="#author/'+escape(repo.author)+'">'+escape(repo.author)+'</a></h3><p>'+escape(repo.authorReason||'GitHub 作者')+'</p></div></article>';
   const [owner,name]=repo.full_name.split('/');
   const isRank=state.section==='rank';
   const position=index+1;
@@ -391,8 +406,8 @@ function showProfileSummary(login) {
   const key = login.toLowerCase();
   function paint(profile) {
     if (panel.dataset.login !== login || panel.hidden) return;
-    const avatar = 'https://avatars.githubusercontent.com/' + encodeURIComponent(login) + '?s=256';
-    panel.innerHTML = `<div class="profile-identity"><img src="${avatar}" width="112" height="112" alt="">
+    const avatar = avatarSource(login);
+    panel.innerHTML = `<div class="profile-identity"><img src="${avatar}" data-avatar-login="${escape(login)}" width="112" height="112" alt="${escape(login)} 的头像">
       <div class="profile-copy"><strong>${escape(profile?.name || login)}</strong><a href="https://github.com/${encodeURIComponent(login)}" target="_blank" rel="noopener noreferrer">@${escape(login)}</a>
       <p>${escape(profile ? (profile.bio || '暂无个人简介') : '正在读取 GitHub 资料…')}</p>
       ${profile?.location ? '<p>'+escape(profile.location)+'</p>' : ''}
