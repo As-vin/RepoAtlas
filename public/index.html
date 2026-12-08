@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e10"><title>GitHub-RepoAtlas</title>
+  <link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><div class="shell head">
+  <a class="brand" href="#daily" aria-label="RepoAtlas 首页"><img src="/mark.svg" alt="">Repo<span>Atlas</span></a>
+  <nav aria-label="主导航">
+    <a href="#daily" data-nav="daily"><i data-icon="pulse"></i>首页</a>
+    <details class="nav-more" id="navFind">
+      <summary><i data-icon="search"></i>找项目 <i data-icon="down"></i></summary>
+      <div class="nav-more-panel">
+        <a href="#all" data-nav="all">全部项目</a>
+        <a href="#recommend" data-nav="recommend">按类型搜索</a>
+        <a href="#discover" data-nav="discover">按用途搜索</a>
+      </div>
+    </details>
+    <details class="nav-more" id="navDiscover">
+      <summary><i data-icon="compass"></i>发现 <i data-icon="down"></i></summary>
+      <div class="nav-more-panel">
+        <a href="#releases" data-nav="releases">最新发布</a>
+        <a href="#topics" data-nav="topics">专题 <small data-update-badge="topics" hidden>今日更新</small></a>
+        <a href="#collections" data-nav="collections">精选集 <small data-update-badge="collections" hidden>今日推荐</small></a>
+      </div>
+    </details>
+    <a href="#rank" data-nav="rank"><i data-icon="chart"></i>排行榜</a><a href="#authors" data-nav="authors"><i data-icon="users"></i>开发者</a><a href="#profile" data-nav="profile"><i data-icon="folder"></i>我的</a>
+    <details class="nav-more" id="navMore">
+      <summary><i data-icon="ellipsis"></i>更多 <i data-icon="down"></i></summary>
+      <div class="nav-more-panel">
+        <a href="#compare" data-nav="compare">项目对比 <span id="compare-count"></span></a>
+        <a href="#trends" data-nav="trends">趋势分析</a>
+        <a href="#migration" data-nav="migration">替代与迁移</a>
+      </div>
+    </details>
+  </nav>
+  <div class="head-end"><form id="searchForm" class="search" role="search" autocomplete="off"><input id="search" type="search" placeholder="搜索项目或 @作者" aria-label="搜索 GitHub 项目或作者" maxlength="256" autocomplete="off" spellcheck="false"><button type="submit" title="搜索" aria-label="搜索"><i data-icon="search"></i></button></form><button id="account" class="connect"><i data-icon="github"></i><span>连接 GitHub</span></button></div>
+</div></header>
+<main class="shell" id="catalogPage">
+  <section class="hero">
+    <img class="hero-art hero-art-default" src="/images/hero-default.jpg" alt="" width="2172" height="724">
+    <img class="hero-art hero-art-secondary" src="/images/hero-secondary.jpg" alt="" width="2172" height="724">
+    <img class="hero-art hero-art-all" src="/images/hero-all.jpg" alt="RepoAtlas — Every Repository, At a Glance" width="2172" height="724">
+    <div class="hero-copy"><div class="eyebrow"><span class="signal"></span><span id="kicker">REPOSITORY RANKINGS</span></div>
+    <h1 id="heading">Top <em>100</em> 排行榜</h1><p id="intro">发现 GitHub 上订阅人数最多的开源项目。</p>
+    <div class="schedule"><i data-icon="clock"></i><span>每日 00:00 更新</span><b>·</b><span>北京时间</span></div></div>
+    <aside id="profileSummary" aria-label="GitHub 作者资料" hidden></aside>
+  </section>
+  <section class="results" aria-label="项目列表">
+    <aside id="exploreUpdateNotice" class="tool-panel" hidden></aside>
+    <div id="interestLabels"></div>
+    <div class="toolbar"><div id="filters" class="filters"></div><div class="tools"><label class="select"><i data-icon="code"></i><select id="language" aria-label="项目语言"><option value="">全部语言</option></select><i data-icon="down"></i></label><div class="view-buttons"><button id="grid" aria-label="网格视图" title="网格视图"><i data-icon="grid"></i></button><button id="list" aria-label="列表视图" title="列表视图"><i data-icon="list"></i></button></div></div></div>
+    <div class="section-title"><h2 id="sectionTitle">项目列表</h2><span id="count" class="count">…</span><span id="daily-count" class="daily-count" hidden></span><span class="line"></span><span class="index-label" id="range"></span><button id="sync" class="icon-button" aria-label="同步项目" title="同步项目"><i data-icon="sync"></i></button></div>
+    <p class="notice" id="notice" hidden></p><div id="cards" class="cards" aria-busy="true"></div><div id="pages" class="pages"></div>
+  </section>
+</main>
+<main class="shell" id="repositoryPage" aria-label="项目详情" hidden></main>
+<main class="shell" id="projectTools" hidden></main>
+<main class="shell" id="explorePage" hidden></main>
+<footer class="shell"><span>RepoAtlas</span><button id="source">榜单数据说明</button></footer>
+<dialog id="modal"><button class="close" id="close" aria-label="关闭"><i data-icon="close"></i></button><div id="dialogBody"></div></dialog>
+<button id="theme" class="icon-button" aria-label="切换主题"></button>
+<div id="toast" role="status"></div>
+<script src="/app.js" type="module"></script>
+</body></html>
